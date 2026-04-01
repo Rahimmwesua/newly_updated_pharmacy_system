@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Expiry Alerts - Pharmacy System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-light">
+
+<div class="d-flex">
+    <div class="sidebar p-3">
+        <h4 class="logo">💊 Pharmacy</h4>
+        <hr>
+        <a href="/admin_dashboard" class="nav-link"><span>🏠</span> Dashboard</a>
+        <a href="/manage_stock" class="nav-link"><span>📦</span> Manage Stock</a>
+        <a href="/reorder" class="nav-link"><span>🛒</span> Reorder Stock</a>
+        <a href="/suppliers" class="nav-link"><span>🚚</span> Suppliers</a>
+        <a href="/reports" class="nav-link"><span>📊</span> Reports</a>
+        <a href="/expiry" class="nav-link active"><span>⚠</span> Expiry Alerts</a>
+        <a href="/sell" class="nav-link"><span>💰</span> Sales</a>
+        <hr>
+        <a href="/logout" class="nav-link logout"><span>🚪</span> Logout</a>
+    </div>
+
+    <div style="margin-left:260px; width:100%;" class="p-4">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 animate-down">
+            <h3>⚠ Expiry Control Center</h3>
+            <div>
+                <span class="badge bg-danger me-2">Critical (< 5 Days)</span>
+                <span class="badge bg-warning text-dark">Warning (< 15 Days)</span>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 animate-up">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4">Medicine Name</th>
+                            <th>Stock Qty</th>
+                            <th>Expiry Date</th>
+                            <th>Days Remaining</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in expired_items %}
+                        <tr class="align-middle {% if item[-1] <= 5 %}table-danger{% elif item[-1] <= 15 %}table-warning{% endif %}">
+                            <td class="ps-4"><strong>{{ item[1] }}</strong></td>
+                            <td>{{ item[3] }} units</td>
+                            <td><code>{{ item[7] }}</code></td>
+                            <td>
+                                {% if item[-1] < 0 %}
+                                    <span class="text-danger fw-bold">EXPIRED</span>
+                                {% else %}
+                                    {{ item[-1] }} Days
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if item[-1] <= 0 %}
+                                    <span class="badge bg-dark">REMOVE FROM SHELF</span>
+                                {% elif item[-1] <= 15 %}
+                                    <span class="badge bg-danger">URGENT SELL</span>
+                                {% else %}
+                                    <span class="badge bg-info">Watchlist</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% if not expired_items %}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                All stock is fresh. No expiry threats found.
+                            </td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

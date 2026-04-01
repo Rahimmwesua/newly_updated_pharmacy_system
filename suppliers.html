@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Supplier Directory | Pharmacy System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; display: flex; }
+        /* Sidebar Styling for the Categorized Look */
+        .sidebar { width: 260px; height: 100vh; position: fixed; background: white; border-right: 1px solid #eee; padding: 20px; overflow-y: auto; }
+        .main-content { margin-left: 260px; width: 100%; padding: 40px; }
+        
+        .nav-link { color: #444; padding: 10px 15px; border-radius: 8px; text-decoration: none; display: block; margin: 2px 0; }
+        .nav-link:hover { background: #f0f4f8; }
+        .nav-link.active { background: #e7f0ff; color: #0d6efd; font-weight: 600; }
+        .menu-section small { letter-spacing: 1px; font-size: 0.75rem; display: block; margin: 20px 0 5px 15px; color: #888; }
+
+        /* Component Styling */
+        .btn-register { background-color: #0d6efd; color: white; border-radius: 12px; padding: 10px 24px; border: none; font-weight: 500; text-decoration: none; display: inline-block; }
+        .search-box { border-radius: 12px; padding: 12px 15px 12px 45px; border: 1px solid #dee2e6; background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>') no-repeat 15px center; }
+        
+        .table-card { background: white; border-radius: 15px; border: 1px solid #eee; overflow: hidden; }
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state img { width: 100px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar shadow-sm">
+        <div class="text-center mb-4">
+            <h4 class="fw-bold text-primary">💊 Pharmacy System</h4>
+        </div>
+        <hr>
+        
+        <a href="/admin_dashboard" class="nav-link">🏠 Dashboard</a>
+
+        <div class="menu-section">
+            <small class="fw-bold">INVENTORY</small>
+            <a href="/manage_stock" class="nav-link">📦 Manage Stock</a>
+            <a href="/add_stock" class="nav-link">➕ Add Stock</a>
+            <a href="/expiry" class="nav-link">⚠️ Expiry Alerts</a>
+        </div>
+
+        <div class="menu-section">
+            <small class="fw-bold">PROCUREMENT</small>
+            <a href="/reorder" class="nav-link">🛒 Reorder Stock</a>
+            <a href="/order_history" class="nav-link">📜 Order History</a>
+            <a href="/suppliers" class="nav-link active">🚚 Suppliers</a>
+        </div>
+
+        <div class="menu-section">
+            <small class="fw-bold">BUSINESS</small>
+            <a href="/reports" class="nav-link">📊 Reports</a>
+            <a href="/sell" class="nav-link">💰 Sales POS</a>
+        </div>
+
+        <div class="mt-5 pt-3 border-top">
+            <a href="/logout" class="nav-link text-danger">🚪 Logout</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <h2 class="fw-bold text-dark mb-0">Supplier Directory</h2>
+                <div class="small mt-1">
+                    <a href="/" class="text-primary text-decoration-none">Home</a> 
+                    <span class="text-muted mx-1">/</span> 
+                    <span class="text-muted">Vendors</span>
+                </div>
+            </div>
+            <a href="/add_supplier" class="btn-register shadow-sm">+ Register New Supplier</a>
+        </div>
+
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-7">
+                <input type="text" id="supplierSearch" class="form-control search-box" placeholder="Search by company name, email, or contact person...">
+            </div>
+            <div class="col-md-5 text-end">
+                <div class="bg-white border rounded-pill px-3 py-2 d-inline-block shadow-sm">
+                    <small class="text-muted">Total Registered:</small> 
+                    <span class="fw-bold text-primary">{{ suppliers|length if suppliers else 0 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card shadow-sm">
+            <table class="table align-middle mb-0" id="supplierTable">
+                <thead class="bg-light">
+                    <tr class="small text-uppercase fw-bold text-muted">
+                        <th class="ps-4 py-3">ID</th>
+                        <th>COMPANY DETAILS</th>
+                        <th>CONTACT NUMBER</th>
+                        <th>EMAIL ADDRESS</th>
+                        <th class="text-center">MANAGE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sup in suppliers %}
+                    <tr class="border-bottom">
+                        <td class="ps-4">#{{ sup[0] }}</td>
+                        <td class="fw-bold">{{ sup[1] }}</td>
+                        <td>{{ sup[2] }}</td>
+                        <td>{{ sup[3] }}</td>
+                        <td class="text-center">
+                            <a href="/edit_supplier/{{ sup[0] }}" class="btn btn-sm btn-light border-0">✏️</a>
+                            <a href="/delete_supplier/{{ sup[0] }}" class="btn btn-sm btn-light text-danger border-0">🗑️</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                    {% if not suppliers %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <img src="https://cdn-icons-png.flaticon.com/512/7544/7544957.png" alt="No Data">
+                                <h5 class="fw-bold text-dark">No suppliers found</h5>
+                                <p class="text-muted small">Your vendor list is currently empty. Start by adding a new supplier.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('supplierSearch').addEventListener('keyup', function() {
+            let filter = this.value.toLowerCase();
+            let rows = document.querySelectorAll('#supplierTable tbody tr');
+            rows.forEach(row => {
+                if (!row.querySelector('.empty-state')) {
+                    row.style.display = row.innerText.toLowerCase().includes(filter) ? '' : 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

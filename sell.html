@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sell Medicine - Pharmacy System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        #reader {
+            width: 100%;
+            border: 2px dashed #023e8a;
+            border-radius: 12px;
+            background-color: #fff;
+        }
+        .stock-info-box {
+            display: none; /* Shown via JS when medicine is selected */
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow p-4 animate-up border-0">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3>💰 Sell Medicine</h3>
+                    <a href="/admin_dashboard" class="btn btn-sm btn-outline-secondary">Back</a>
+                </div>
+
+                <div class="mb-4 text-center">
+                    <p class="text-muted mb-2">📷 Scan Barcode via Camera</p>
+                    <div id="reader"></div>
+                </div>
+
+                <form method="POST">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Stock ID / Barcode</label>
+                        <input type="text"
+                               class="form-control barcode-input"
+                               name="stock_id"
+                               id="barcode"
+                               placeholder="Scan or enter stock ID"
+                               readonly
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Medicine</label>
+                        <select id="medSelect" class="form-select" onchange="updateDetails(this)">
+                            <option value="" data-price="0" data-stock="0">-- Choose Medicine --</option>
+                            {% for item in stock_items %}
+                                <option value="{{ item[0] }}" data-price="{{ item[3] }}" data-stock="{{ item[2] }}">
+                                    {{ item[1] }} (Price: ${{ item[3] }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div id="stockInfo" class="stock-info-box">
+                        <small class="text-muted">Unit Price: <strong id="dispPrice">$0.00</strong></small><br>
+                        <small class="text-muted">Available Stock: <strong id="dispStock">0</strong> units</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Quantity to Sell</label>
+                        <input type="number"
+                               class="form-control"
+                               name="quantity"
+                               id="sellQty"
+                               min="1"
+                               value="1"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100 shadow-sm mt-3">
+                        Confirm & Process Sale
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const barcodeInput = document.getElementById("barcode");
+    const infoBox = document.getElementById("stockInfo");
+    const dispPrice = document.getElementById("dispPrice");
+    const dispStock = document.getElementById("dispStock");
+    const sellQtyInput = document.getElementById("sellQty");
+
+    // Function to update UI based on selected medicine
+    function updateDetails(select) {
+        const selectedOption = select.options[select.selectedIndex];
+        const stockId = select.value;
+        const price = selectedOption.getAttribute('data-price');
+        const stock = selectedOption.getAttribute('data-stock');
+
+        if(stockId) {
+            barcodeInput.value = stockId;
+            dispPrice.innerText = "$" + price;
+            dispStock.innerText = stock;
+            sellQtyInput.max = stock; // Prevent selling more than available
+            infoBox.style.display = "block";
+        } else {
+            barcodeInput.value = "";
+            infoBox.style.display = "none";
+        }
+    }
+
+    // Barcode Scanner Integration
+    function onScanSuccess(decodedText) {
+        // Automatically try to find the medicine in the dropdown when scanned
+        const dropdown = document.getElementById("medSelect");
+        dropdown.value = decodedText;
+        updateDetails(dropdown);
+        
+        // Visual feedback
+        barcodeInput.classList.add("is-valid");
+        setTimeout(() => barcodeInput.classList.remove("is-valid"), 1000);
+    }
+
+    let scanner = new Html5Qrcode("reader");
+    Html5Qrcode.getCameras().then(devices => {
+        if (devices && devices.length) {
+            scanner.start(
+                devices[0].id,
+                { fps: 10, qrbox: 250 },
+                onScanSuccess
+            );
+        }
+    }).catch(err => console.error("Scanner Error:", err));
+</script>
+
+</body>
+</html>
